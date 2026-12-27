@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="error-page" role="alert">
+  <div class="error-page__mark" aria-hidden="true">!</div>
+  <h1>{{ heading }}</h1>
+  <p>{{ message }}</p>
+  <a class="button button--primary" href="{{ url_for('ui.sessions') }}">Return to Sessions</a>
+</section>
+{% endblock %}

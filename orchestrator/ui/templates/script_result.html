@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block content %}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="{{ url_for('ui.sessions') }}">Sessions</a>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+  <span aria-current="page">Script package</span>
+</nav>
+
+<header class="readiness-hero readiness-hero--{{ detail.script_status.tone }}">
+  <div>
+    <span class="kicker">Persisted engine state</span>
+    <h1>{% if detail.raw_stage == 'SCRIPT_REVIEW' %}SCRIPT REVIEW — HUMAN DECISION REQUIRED{% else %}{{ detail.script_status.label }}{% endif %}</h1>
+    <p>{{ detail.brand }} — {{ detail.product }}</p>
+  </div>
+  <div class="readiness-hero__statuses">
+    <section>
+      <span>Shoot readiness</span>
+      {% set badge = detail.script_status %}{% include "partials/status_badge.html" %}
+    </section>
+    <section>
+      <span>Publication readiness</span>
+      {% set badge = detail.publication_status %}{% include "partials/status_badge.html" %}
+    </section>
+  </div>
+  <div class="readiness-hero__actions">
+    {% if detail.raw_stage == 'SCRIPT_REVIEW' %}
+    <div class="script-review-actions" aria-label="Script decision">
+      <form method="post" action="{{ url_for('ui.approve_script_route', session_id=detail.session_id) }}" data-mutation-form>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="submission_id" value="{{ submission_id }}-approve">
+        <button class="button button--primary" type="submit">Approve script</button>
+        <p>Ends the creative loop and runs the existing truth, asset, and readiness checks.</p>
+      </form>
+      <form method="post" action="{{ url_for('ui.revise_script', session_id=detail.session_id) }}" data-mutation-form>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="submission_id" value="{{ submission_id }}-revise">
+        <label for="revision-feedback">Your revision feedback <span>(optional)</span></label>
+        <textarea id="revision-feedback" name="feedback" maxlength="4000" rows="4" placeholder="What should the Creator change? Your direction takes priority over Critic advice."></textarea>
+        <button class="button button--secondary" type="submit">Request revision</button>
+      </form>
+    </div>
+    {% elif detail.script_status.raw == 'READY_TO_SHOOT' and detail.publication_status.raw != 'READY_TO_PUBLISH' %}
+    <a class="button button--primary" href="{{ url_for('ui.publication_confirmation', session_id=detail.session_id) }}">Review publication confirmation</a>
+    {% elif detail.publication_status.raw == 'READY_TO_PUBLISH' %}
+    <p class="publication-cleared">Human publication confirmation recorded.</p>
+    {% else %}
+    <p>Review the persisted outstanding items below. The UI does not promote readiness on its own.</p>
+    {% endif %}
+  </div>
+</header>
+
+<div class="script-package-layout">
+  <aside class="detail-index" aria-label="Script package sections">
+    <strong>In this package</strong>
+    <a href="#script">Final script</a>
+    <a href="#critic">Critic review</a>
+    {% if detail.script_iterations|length > 1 %}<a href="#iterations">Version history</a>{% endif %}
+    <a href="#provenance">Provenance</a>
+    <a href="#assets">Assets</a>
+    <a href="#readiness">Readiness</a>
+    {% if detail.readiness.resolution_items %}<a href="#resolution">Resolution actions</a>{% endif %}
+  </aside>
+
+  <div class="detail-document">
+    <section class="detail-section detail-section--script" id="script" aria-labelledby="script-title">
+      <header class="detail-section__heading">
+        <span class="section-label">01 / Final output</span>
+        <h2 id="script-title">Final script</h2>
+        {% if detail.script.mode == 'structured' %}<p>Structured production fields from the saved script.</p>{% else %}<p>Complete saved script text, rendered safely.</p>{% endif %}
+      </header>
+      {% if detail.script.exists %}
+        {% if detail.script.mode == 'structured' %}
+        <div class="script-sections">
+          {% for section in detail.script.sections %}
+          <section><h3>{{ section.label }}</h3><div class="markdown-body script-copy">{{ section.html }}</div></section>
+          {% endfor %}
+        </div>
+        {% elif detail.script.raw_html %}
+        <div class="markdown-body longform-script">{{ detail.script.raw_html }}</div>
+        {% else %}
+        <p class="section-empty">The saved script does not contain readable text.</p>
+        {% endif %}
+      {% else %}
+      <p class="section-empty">No script is present in the saved state.</p>
+      {% endif %}
+    </section>
+
+    <section class="detail-section" id="critic" aria-labelledby="critic-title">
+      <header class="detail-section__heading"><span class="section-label">02 / Independent review</span><h2 id="critic-title">Critic verdict</h2></header>
+      {% if detail.critic %}
+      <div class="critic-summary">
+        <div><span>Structural verdict</span><strong>{{ detail.critic.verdict or 'Not recorded' }}</strong></div>
+        <div><span>Core Idea Fidelity</span><strong>{{ detail.critic.fidelity or 'Not recorded' }}</strong></div>
+        <div><span>Creative effectiveness</span><strong>{% if detail.critic.creative_score is not none %}{{ '%.1f'|format(detail.critic.creative_score) }}/10{% else %}Not recorded{% endif %}</strong></div>
+        <div><span>Technical / production integrity</span><strong>{% if detail.critic.technical_score is not none %}{{ '%.1f'|format(detail.critic.technical_score) }}/10{% else %}Not recorded{% endif %}</strong></div>
+      </div>
+      {% if detail.critic.strongest_parts %}<section class="critic-copy"><h3>Strongest parts</h3><div class="markdown-body">{{ detail.critic.strongest_parts }}</div></section>{% endif %}
+      {% if detail.critic.creative_problems %}<section class="critic-copy"><h3>Creative problems &amp; viewer psychology</h3><div class="markdown-body">{{ detail.critic.creative_problems }}</div></section>{% endif %}
+      {% if detail.critic.revision_direction %}<section class="critic-copy"><h3>Revision direction</h3><div class="markdown-body">{{ detail.critic.revision_direction }}</div></section>{% endif %}
+      {% if detail.critic.technical_issues %}<section class="critic-copy"><h3>Technical / production issues</h3><div class="markdown-body">{{ detail.critic.technical_issues }}</div></section>{% endif %}
+      {% if detail.critic.reference_execution %}<section class="critic-copy"><h3>Reference execution</h3><div class="markdown-body">{{ detail.critic.reference_execution }}</div></section>{% endif %}
+      {% if detail.critic.problems %}<section class="critic-copy"><h3>Structural problems</h3><div class="markdown-body">{{ detail.critic.problems }}</div></section>{% endif %}
+      {% if detail.critic.opportunities %}<section class="critic-copy"><h3>Optional opportunities</h3><div class="markdown-body">{{ detail.critic.opportunities }}</div></section>{% endif %}
+      {% if detail.critic.raw_html %}<div class="markdown-body critic-copy">{{ detail.critic.raw_html }}</div>{% endif %}
+      {% else %}<p class="section-empty">No script Critic evaluation is present.</p>{% endif %}
+    </section>
+
+    {% if detail.script_iterations|length > 1 %}
+    <section class="detail-section" id="iterations" aria-labelledby="iterations-title">
+      <header class="detail-section__heading"><span class="section-label">Version history</span><h2 id="iterations-title">Preserved script iterations</h2><p>Every Creator draft, Critic diagnosis, and human revision note is retained.</p></header>
+      <div class="iteration-history">
+        {% for iteration in detail.script_iterations|reverse %}
+        <details class="iteration-card" {% if loop.first %}open{% endif %}>
+          <summary><strong>Version {{ iteration.version }}</strong>{% if iteration.approved %}<span class="status-badge status-badge--positive">Approved</span>{% endif %}{% if iteration.critic and iteration.critic.creative_score is not none %}<span>Creative {{ '%.1f'|format(iteration.critic.creative_score) }}/10</span>{% endif %}</summary>
+          {% if iteration.user_feedback %}<div class="iteration-feedback"><strong>Human feedback</strong><p>{{ iteration.user_feedback }}</p></div>{% endif %}
+          {% if iteration.script.mode == 'structured' %}<div class="script-sections">{% for section in iteration.script.sections %}<section><h3>{{ section.label }}</h3><div class="markdown-body script-copy">{{ section.html }}</div></section>{% endfor %}</div>{% elif iteration.script.raw_html %}<div class="markdown-body longform-script">{{ iteration.script.raw_html }}</div>{% endif %}
+          {% if iteration.critic %}<div class="iteration-critic"><strong>Critic: {{ iteration.critic.verdict or 'Not recorded' }}</strong>{% if iteration.critic.raw_html %}<div class="markdown-body">{{ iteration.critic.raw_html }}</div>{% elif iteration.critic.problems %}<div class="markdown-body">{{ iteration.critic.problems }}</div>{% endif %}</div>{% endif %}
+        </details>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="detail-section" id="provenance" aria-labelledby="provenance-title">
+      <header class="detail-section__heading"><span class="section-label">03 / Truth boundary</span><h2 id="provenance-title">Facts &amp; provenance</h2><p>Claim status exactly as persisted by the orchestrator.</p></header>
+      {% if detail.provenance %}<div class="inventory-list">{% for item in detail.provenance %}<article>{% set badge = item.status %}{% include "partials/status_badge.html" %}<div><h3>{{ item.claim }}</h3>{% if item.notes %}<p>{{ item.notes }}</p>{% endif %}</div></article>{% endfor %}</div>{% else %}<p class="section-empty">No persisted provenance items.</p>{% endif %}
+    </section>
+
+    <section class="detail-section" id="assets" aria-labelledby="assets-title">
+      <header class="detail-section__heading"><span class="section-label">04 / Production inventory</span><h2 id="assets-title">Assets</h2><p>Availability exactly as saved.</p></header>
+      {% if detail.assets %}<div class="inventory-list">{% for item in detail.assets %}<article>{% set badge = item.status %}{% include "partials/status_badge.html" %}<div><h3>{{ item.name }}</h3>{% if item.description %}<p>{{ item.description }}</p>{% endif %}</div></article>{% endfor %}</div>{% else %}<p class="section-empty">No persisted asset items.</p>{% endif %}
+    </section>
+
+    <section class="detail-section" id="readiness" aria-labelledby="readiness-title">
+      <header class="detail-section__heading"><span class="section-label">05 / Gate state</span><h2 id="readiness-title">Readiness &amp; outstanding items</h2><p>All values below come from the saved engine state.</p></header>
+      {% include "partials/readiness_panel.html" %}
+    </section>
+
+    {% if detail.readiness.resolution_items %}
+    <section class="detail-section" id="resolution" aria-labelledby="resolution-title">
+      <header class="detail-section__heading"><span class="section-label">06 / Human actions</span><h2 id="resolution-title">Resolve publication items</h2><p>Each action calls the existing item-resolution runtime API. It does not automatically promote script readiness.</p></header>
+      <div class="resolution-list">
+        {% for item in detail.readiness.resolution_items %}
+        <form method="post" action="{{ url_for('ui.resolve_readiness_item', session_id=detail.session_id) }}" data-mutation-form>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="submission_id" value="{{ submission_id }}-{{ loop.index }}">
+          <input type="hidden" name="item_id" value="{{ item.item_id }}">
+          <div><span>{{ item.kind }}</span><strong>{{ item.item_id }}</strong></div>
+          <label>Resolution
+            <select name="resolution" required>
+              <option value="verified">Verified</option>
+              <option value="replaced">Replaced</option>
+              <option value="removed">Removed</option>
+              <option value="resolved">Otherwise resolved</option>
+            </select>
+          </label>
+          <label>Notes <span>(optional)</span><input type="text" name="notes" maxlength="500"></label>
+          <button class="button button--secondary" type="submit">Save resolution</button>
+        </form>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    <div class="package-footer-actions">
+      <a class="text-link" href="{{ url_for('ui.session_detail', session_id=detail.session_id) }}">Open full session dossier</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

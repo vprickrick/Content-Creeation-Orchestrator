@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% macro list_input(name, label, help_text) %}
+<div class="field-group repeatable" data-repeatable>
+  <div class="field-heading"><label id="{{ name }}-label">{{ label }}</label><span>{{ help_text }}</span></div>
+  <div class="repeatable__items" data-repeatable-items>
+    {% set items = values.get(name, []) %}
+    {% for item in items or [''] %}
+    <div class="repeatable__row"><input type="text" name="{{ name }}" value="{{ item }}" aria-label="{{ label }} item {{ loop.index }}"><button type="button" data-remove-item aria-label="Remove {{ label|lower }} item {{ loop.index }}">×</button></div>
+    {% endfor %}
+  </div>
+  <button class="button button--quiet" type="button" data-add-item>+ Add another</button>
+</div>
+{% endmacro %}
+
+{% block content %}
+<header class="workflow-heading">
+  <a class="eyebrow-link" href="{{ url_for('ui.home') }}">← Home</a>
+  <span class="kicker">New Content</span>
+  <h1>Shape the creative brief.</h1>
+  <p>Choose how much direction to give, then share only what you know. The Creator and Critic will handle the concept work.</p>
+</header>
+
+{% if errors.form %}<div class="form-alert" role="alert">{{ errors.form }}</div>{% endif %}
+
+<form class="brief-form" method="post" data-mutation-form novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="submission_id" value="{{ submission_id }}">
+
+  <section class="form-section" aria-labelledby="direction-title">
+    <div class="form-section__number">01</div>
+    <div class="form-section__body">
+      <div class="form-section__heading"><div><h2 id="direction-title">Creative direction</h2><p>Tell the Creator whether to invent the central idea or execute yours.</p></div></div>
+      <div class="choice-grid choice-grid--two" data-mode-choices>
+        <label class="choice-card"><input type="radio" name="ideation_mode" value="OPEN" {% if values.ideation_mode != 'DIRECTED' %}checked{% endif %}><span><strong>Invent ideas for me</strong><small>Give the Creator your product, goal and context. It will develop three different content concepts.</small></span></label>
+        <label class="choice-card"><input type="radio" name="ideation_mode" value="DIRECTED" {% if values.ideation_mode == 'DIRECTED' %}checked{% endif %}><span><strong>I already have the idea</strong><small>Lock your central idea and let the Creator develop three different executions of it.</small></span></label>
+      </div>
+      <div class="directed-fields" data-directed-fields {% if values.ideation_mode != 'DIRECTED' %}hidden{% endif %}>
+        <div class="field-group{% if errors.core_idea %} field-group--error{% endif %}"><label for="core-idea">Core Idea <span>Required for DIRECTED</span></label><textarea id="core-idea" name="core_idea" rows="5" placeholder="During low-light studio testing, a prototype clip came out soft, so I started investigating why.">{{ values.get('core_idea', '') }}</textarea>{% if errors.core_idea %}<p class="field-error" role="alert">{{ errors.core_idea }}</p>{% endif %}</div>
+        {{ list_input('must_preserve', 'Must Preserve', 'Details every execution must keep') }}
+        <div class="field-pair"><div class="field-group"><label for="desired-hook">Desired Hook <span>Optional</span></label><textarea id="desired-hook" name="desired_hook" rows="3">{{ values.get('desired_hook', '') }}</textarea></div><div class="field-group"><label for="desired-ending">Desired Ending <span>Optional</span></label><textarea id="desired-ending" name="desired_ending" rows="3">{{ values.get('desired_ending', '') }}</textarea></div></div>
+        {{ list_input('must_avoid', 'Must Avoid', 'Ideas or claims the executions should not use') }}
+      </div>
+    </div>
+  </section>
+
+  <section class="form-section" aria-labelledby="category-title">
+    <div class="form-section__number">02</div><div class="form-section__body">
+      <div class="form-section__heading"><div><h2 id="category-title">Content job</h2><p>Choose the main job for this video, or let the system decide from your brief.</p></div></div>
+      <div class="category-grid">
+        {% set cats = [('AUTO','Auto','Let the system decide','The system will route from the context you provide.'),('A','A — Attention','Reach / immediate interest','Optimized for grabbing attention, curiosity and strong entry.'),('B','B — Attachment','Story / connection','Optimized for human connection, journey and emotional investment.'),('C','C — Trust','Proof / credibility','Optimized for specificity, transparency, evidence and confidence.')] %}
+        {% for value,label,subtitle,description in cats %}<label class="choice-card choice-card--compact"><input type="radio" name="requested_category" value="{{ value }}" {% if values.requested_category == value %}checked{% endif %}><span><strong>{{ label }}</strong><em>{{ subtitle }}</em><small>{{ description }}</small></span></label>{% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="form-section" aria-labelledby="brief-title"><div class="form-section__number">03</div><div class="form-section__body">
+    <div class="form-section__heading"><div><h2 id="brief-title">The brief</h2><p>Brand and product are the only required brief fields. Blank context stays unknown.</p></div></div>
+    <h3 class="subsection-title">Basics</h3>
+    <div class="field-pair"><div class="field-group{% if errors.brand %} field-group--error{% endif %}"><label for="brand">Brand <span>Required</span></label><input id="brand" name="brand" value="{{ values.get('brand','') }}" required>{% if errors.brand %}<p class="field-error">{{ errors.brand }}</p>{% endif %}</div><div class="field-group{% if errors.product %} field-group--error{% endif %}"><label for="product">Product <span>Required</span></label><input id="product" name="product" value="{{ values.get('product','') }}" required>{% if errors.product %}<p class="field-error">{{ errors.product }}</p>{% endif %}</div></div>
+    <div class="field-group"><label for="goal">Business Goal</label><textarea id="goal" name="business_goal" rows="3">{{ values.get('business_goal','') }}</textarea></div>
+    <h3 class="subsection-title">Audience &amp; format</h3>
+    <div class="field-grid"><div class="field-group"><label for="audience">Audience</label><input id="audience" name="audience" value="{{ values.get('audience','') }}"></div><div class="field-group"><label for="platform">Platform</label><input id="platform" name="platform" value="{{ values.get('platform','') }}"></div><div class="field-group"><label for="length">Desired Length</label><input id="length" name="desired_length" value="{{ values.get('desired_length','') }}"></div><div class="field-group"><label for="tone">Tone</label><input id="tone" name="tone" value="{{ values.get('tone','') }}"></div><div class="field-group"><label for="language">Language</label><input id="language" name="language" value="{{ values.get('language','en') }}"></div></div>
+  </div></section>
+
+  <section class="form-section" aria-labelledby="evidence-title"><div class="form-section__number">04</div><div class="form-section__body">
+    <div class="form-section__heading"><div><h2 id="evidence-title">Facts &amp; assets</h2><p>Keep each fact or asset as its own item—no JSON needed.</p></div></div>
+    <h3 class="subsection-title">Facts</h3>{{ list_input('product_facts','Product Facts','Known facts about the product') }}{{ list_input('known_story_facts','Known Story Facts','Real events or story details') }}
+    <h3 class="subsection-title">Assets</h3>{{ list_input('available_assets','Available Assets','Footage, products, people or files you have') }}{{ list_input('unknown_assets','Unknown Assets','Assets that still need confirmation') }}
+    <h3 class="subsection-title">Boundaries</h3>{{ list_input('constraints','Constraints','Rules the creative work must respect') }}
+    <div class="field-pair"><div class="field-group"><label for="cta">Call to Action</label><textarea id="cta" name="cta" rows="3">{{ values.get('cta','') }}</textarea></div><div class="field-group"><label for="notes">Other Notes</label><textarea id="notes" name="other_notes" rows="3">{{ values.get('other_notes','') }}</textarea></div></div>
+  </div></section>
+
+  <section class="form-section" aria-labelledby="profile-title"><div class="form-section__number">05</div><div class="form-section__body">
+    <div class="form-section__heading"><div><h2 id="profile-title">Model profile</h2><p>Choose the local signed-in CLI to use. There is no automatic failover.</p></div></div>
+    <div class="choice-grid choice-grid--two">
+      {% for key, profile in profiles.items() %}<label class="choice-card profile-card"><input type="radio" name="provider_profile" value="{{ key }}" {% if values.provider_profile == key %}checked{% endif %}><span><strong>{{ profile.label }}</strong><small><b>Creator</b> {{ profile.creator_model }}<br><b>Critic</b> {{ profile.critic_model }}<br>via {{ profile.transport }}</small></span></label>{% endfor %}
+    </div>
+    <div class="submit-band"><div><strong>Ready for concept development</strong><p>The next screen stays open while the Creator and Critic work.</p></div><button class="button button--primary button--large" type="submit" data-submit-button>Generate Concepts</button></div>
+  </div></section>
+</form>
+{% endblock %}

@@ -1,0 +1,19 @@
+{
+  "manifest_version": 1,
+  "creator": {
+    "version": "1.8",
+    "file": "creator_agent_v1.md",
+    "sha256": "19e9de3b93abdd2c44a21b86ed33ab51b4a56c0ef56ec9dd9bc600dfe555ba3e"
+  },
+  "critic": {
+    "version": "1.5",
+    "file": "critic_agent_v1_4.md",
+    "sha256": "7eece461d7df04c966adcde62f548ebd4c89d0672437f41fdc06e639cf3a7c4a"
+  },
+  "reference_library": {
+    "version": "2.0-canonical-25",
+    "file": "short_form_reference_library.md",
+    "sha256": "41465569ad9fdd1c9b5e40efbb8928f70fc7b1652d493b1dbab756dd55ccffe3",
+    "authoritative_example_count": 25
+  }
+}

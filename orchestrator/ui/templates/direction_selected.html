@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="success-page">
+  <div class="success-mark" aria-hidden="true">✓</div>
+  <span class="kicker">Concept checkpoint complete</span>
+  <h1>Direction selected</h1>
+  <div class="selected-direction">
+    <span>{{ detail.direction.mode.label }}</span>
+    <h2>{{ detail.selected_concept.title }}</h2>
+    {% if detail.selected_concept.summary_available %}
+    <p>{{ detail.selected_concept.premise }}</p>
+    {% elif detail.selected_concept.full_text %}
+    <p>The structured summary was unavailable. The exact locked direction is shown below.</p>
+    {% else %}
+    <p>The exact full-text direction is unavailable in this saved session.</p>
+    {% endif %}
+  </div>
+
+  {% if detail.selected_concept.full_text %}
+  <section class="locked-direction-copy markdown-body" aria-labelledby="locked-direction-title">
+    <h2 id="locked-direction-title">Locked direction</h2>
+    {{ detail.selected_concept.full_text }}
+  </section>
+  {% elif not detail.selected_concept.summary_available %}
+  <div class="summary-unavailable" role="note">
+    <strong>Locked text unavailable</strong>
+    <p>This legacy or partial session does not contain a reviewable structured summary or persisted full concept text.</p>
+  </div>
+  {% endif %}
+
+  <p>Your creative direction is locked. Script generation will use this exact saved foundation.</p>
+
+  <form class="next-step next-step--form" method="post"
+        action="{{ url_for('ui.generate_script', session_id=detail.session_id) }}"
+        data-mutation-form>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="submission_id" value="{{ submission_id }}">
+    <div>
+      <span>Next</span>
+      <strong>Generate Script</strong>
+      <small>{% if profile %}Creator and Critic will continue with {{ profile.label }}.{% else %}Choose the local model profile for this legacy session.{% endif %}</small>
+    </div>
+    {% if not profile %}
+    <fieldset class="compact-profile-choice">
+      <legend>Model profile</legend>
+      {% for key, item in profiles.items() %}
+      <label><input type="radio" name="provider_profile" value="{{ key }}"{% if loop.first %} checked{% endif %}> <span>{{ item.label }}</span></label>
+      {% endfor %}
+    </fieldset>
+    {% endif %}
+    <button class="button button--primary" type="submit">Generate Script</button>
+  </form>
+  <a class="text-link" href="{{ url_for('ui.session_detail', session_id=detail.session_id) }}">Open saved session</a>
+</section>
+{% endblock %}

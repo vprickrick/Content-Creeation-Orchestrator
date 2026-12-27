@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="decision-page"><span class="kicker">Human checkpoint</span><h1>Choose the video’s job.</h1><p>The system found more than one reasonable content direction. Choose the job you want this video to perform.</p>
+<form method="post" action="{{ url_for('ui.submit_category', session_id=session_id) }}" data-mutation-form><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="submission_id" value="{{ submission_id }}">
+<div class="category-grid category-grid--decision">{% for value,label,sub,desc in [('A','A — Attention','Reach / immediate interest','Grab attention, curiosity and strong entry.'),('B','B — Attachment','Story / connection','Build human connection and emotional investment.'),('C','C — Trust','Proof / credibility','Build confidence through specificity and evidence.')] %}<label class="choice-card"><input type="radio" name="category" value="{{ value }}" required><span><strong>{{ label }}</strong><em>{{ sub }}</em><small>{{ desc }}</small></span></label>{% endfor %}</div>
+<button class="button button--primary button--large" type="submit" data-submit-button>Continue concept generation</button></form></section>
+{% endblock %}

@@ -1,0 +1,30 @@
+<article class="concept-card{% if concept.selected %} concept-card--selected{% endif %}">
+  <header class="concept-card__header">
+    <div>
+      <span class="concept-number">Concept {{ concept.number }}</span>
+      <h3>{{ concept.title }}</h3>
+    </div>
+    {% if concept.selected %}<span class="selected-label">Selected direction</span>{% endif %}
+  </header>
+  <dl class="concept-card__facts">
+    <div><dt>Psychological job</dt><dd>{{ concept.objective }}</dd></div>
+    <div><dt>Premise</dt><dd>{{ concept.premise }}</dd></div>
+    <div><dt>Key mechanism</dt><dd>{{ concept.mechanism }}</dd></div>
+  </dl>
+  <div class="concept-card__review">
+    <div><span>Critic verdict</span><strong>{{ concept.verdict }}</strong></div>
+    {% if concept.fidelity %}<div><span>Core idea fidelity</span><strong>{{ concept.fidelity }}</strong></div>{% endif %}
+  </div>
+  {% if concept.warning %}
+  <div class="note-block note-block--warning">
+    <strong>Important warning</strong>
+    <div class="markdown-body">{{ concept.warning }}</div>
+  </div>
+  {% endif %}
+  {% if concept.opportunities %}
+  <details class="inline-disclosure">
+    <summary>Optional opportunities</summary>
+    <div class="markdown-body">{{ concept.opportunities }}</div>
+  </details>
+  {% endif %}
+</article>

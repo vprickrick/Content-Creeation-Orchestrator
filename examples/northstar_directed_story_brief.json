@@ -1,0 +1,40 @@
+{
+  "brand": "Northstar Lab",
+  "product": "Northstar Field Monitor Pro",
+  "business_goal": "Turn an unexpected hardware calibration problem into a high-retention founder engineering story.",
+  "requested_category": "B",
+  "ideation_mode": "DIRECTED",
+  "core_idea": "Tracing why three field-tester monitors showed color shift outdoors and redesigning the calibration workflow.",
+  "must_preserve": [
+    "Tester email asking about outdoor color shift",
+    "Real workbench calibration investigation",
+    "Discovery of the thermal backlight curve behavior"
+  ],
+  "desired_hook": "A sticky note and redacted tester email on the studio workbench asking why greens drifted outdoors.",
+  "desired_ending": "Transparent explanation of what triggered the drift and how the calibration LUT profile was revised.",
+  "must_avoid": [
+    "Defensive brand tone",
+    "Mocking the tester",
+    "Unsubstantiated benchmark claims"
+  ],
+  "product_facts": [
+    "5-inch 1500-nit daylight-viewable aluminum field monitor",
+    "Factory calibrated to Rec.709 color profile",
+    "Machined matte charcoal anodized chassis"
+  ],
+  "known_story_facts": [
+    "Support received notes from 3 beta testers reporting outdoor color shift after 20 minutes",
+    "Initial hypothesis blamed the external HDMI cable batch",
+    "Bench testing isolated a backlight thermal compensation offset at peak brightness",
+    "Calibration profile was updated to hold stable white balance across thermal ramp"
+  ],
+  "available_assets": [
+    "Field Monitor Pro prototype units",
+    "Colorimeter probe on studio bench",
+    "Redacted tester feedback email"
+  ],
+  "constraints": [
+    "No exaggerated durability claims",
+    "Keep tone humble, empirical, and transparent"
+  ]
+}

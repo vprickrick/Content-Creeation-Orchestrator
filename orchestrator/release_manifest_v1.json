@@ -1,0 +1,127 @@
+{
+  "release_version": "1.0.0",
+  "system_name": "Short-Form Content Orchestrator V1",
+  "status": "FROZEN_RELEASE_COMPLETE",
+  "components": {
+    "creator_agent_v1.md": {
+      "version": "1.8",
+      "role": "spec",
+      "sha256": "19e9de3b93abdd2c44a21b86ed33ab51b4a56c0ef56ec9dd9bc600dfe555ba3e",
+      "bytes": 16670
+    },
+    "critic_agent_v1_4.md": {
+      "version": "1.5",
+      "role": "spec",
+      "sha256": "7eece461d7df04c966adcde62f548ebd4c89d0672437f41fdc06e639cf3a7c4a",
+      "bytes": 16404
+    },
+    "short_form_reference_library.md": {
+      "version": "2.0-canonical-25",
+      "role": "library",
+      "sha256": "41465569ad9fdd1c9b5e40efbb8928f70fc7b1652d493b1dbab756dd55ccffe3",
+      "bytes": 122782
+    },
+    "orchestrator/models.py": {
+      "version": "1.0.0",
+      "role": "phase_1_models",
+      "sha256": "9a8f3e217d4e0596bb8e9a42367e7c6f0f69add35ffd06e21e395d70094adf60",
+      "bytes": 20738
+    },
+    "orchestrator/integrity.py": {
+      "version": "1.0.0",
+      "role": "phase_2_integrity",
+      "sha256": "3fe4482c210533a20e98312afce51cf22c087e4eb9dda74c4200eb7d27165c93",
+      "bytes": 14190
+    },
+    "orchestrator/version_manifest.json": {
+      "version": "1.0.0",
+      "role": "phase_2_manifest",
+      "sha256": "d652cb8124d00a1dd3d7fc549ace45384d70ac19f29e7e1d07b4a72928f37331",
+      "bytes": 575
+    },
+    "orchestrator/reference_retriever.py": {
+      "version": "1.0.0",
+      "role": "phase_3_retriever",
+      "sha256": "ce819735d46080347f058ecae178f676ab24e7e1e5aff7fd00e9667901e90dc2",
+      "bytes": 17709
+    },
+    "orchestrator/brief_normalizer.py": {
+      "version": "1.0.0",
+      "role": "phase_4_normalizer",
+      "sha256": "0e82ea19b2a3eb864f1efffb794d463eee1cc646e6746ad9d461a519373d4624",
+      "bytes": 12592
+    },
+    "orchestrator/agent_harness.py": {
+      "version": "1.0.0",
+      "role": "phase_4_harness",
+      "sha256": "8acb2761632eb428fb31c38a6e74d76be954dba692fd8a17a8b91b8373e6cbba",
+      "bytes": 41696
+    },
+    "orchestrator/pipeline.py": {
+      "version": "1.0.0",
+      "role": "phase_5_pipeline",
+      "sha256": "8af6c5509dd3b4c34e34f6e764696ab05f17ab438a00e82ff6bcb7cd2d214e72",
+      "bytes": 46183
+    },
+    "orchestrator/formatters.py": {
+      "version": "1.0.0",
+      "role": "phase_5_formatters",
+      "sha256": "42a7a7a436704a47f28b8a9ff4eb0352e1404d02555c1f3a05fc2b12b3c485fa",
+      "bytes": 9267
+    },
+    "orchestrator/selection.py": {
+      "version": "1.0.0",
+      "role": "phase_6a_selection",
+      "sha256": "6dcb11e7374789ce7e6f45933991c4a00a62d2bb1bb8c2576977011230d0b7bf",
+      "bytes": 9835
+    },
+    "orchestrator/production_context.py": {
+      "version": "1.0.0",
+      "role": "phase_6a_prod_context",
+      "sha256": "ef440084aa5041b614f18c54b99628e96d3bacfd7cd99267fb3806209eb4595e",
+      "bytes": 22690
+    },
+    "orchestrator/script_pipeline.py": {
+      "version": "1.0.0",
+      "role": "phase_6b_script_pipeline",
+      "sha256": "5ddc0494c1a8f02e0992b07df22d61cf177c39e728c9b06b073d2d894626ee4c",
+      "bytes": 40565
+    },
+    "orchestrator/script_formatters.py": {
+      "version": "1.0.0",
+      "role": "phase_6b_script_formatters",
+      "sha256": "fee4ae8e1e0fad8339984ef3c6f99445e0c2a556faf4fdc19335f15cca0e38ea",
+      "bytes": 10141
+    },
+    "orchestrator/placeholder_resolution.py": {
+      "version": "1.0.0",
+      "role": "phase_6b_placeholder_resolution",
+      "sha256": "538de3452e62dc9f36f123ea886036201a707cb052164fbf79a7357098913c78",
+      "bytes": 22292
+    },
+    "orchestrator/session_store.py": {
+      "version": "1.0.0",
+      "role": "phase_7_session_store",
+      "sha256": "3af6e65b876ee390ca2f4270624d6ed8cd700f8ac3facd9efff6c92b3fd2909d",
+      "bytes": 8109
+    },
+    "orchestrator/providers.py": {
+      "version": "1.0.0",
+      "role": "phase_7_providers",
+      "sha256": "e064e166b831646962aff111cfcc8b33620749fe20c2a2b58b648dabf2f009f4",
+      "bytes": 30531
+    },
+    "orchestrator/runtime.py": {
+      "version": "1.0.0",
+      "role": "phase_7_runtime",
+      "sha256": "7e9b2ccae1d6aa541ffb0227034302ac6d54a3be5f7ba5cf990df5e32ab0ff4e",
+      "bytes": 37924
+    },
+    "orchestrator/cli.py": {
+      "version": "1.0.0",
+      "role": "phase_7_cli",
+      "sha256": "b1fbc058af749a0fc6f6f3403dcc179343fde662433ed7059a3152db039669a5",
+      "bytes": 12294
+    }
+  }
+}

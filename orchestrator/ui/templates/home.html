@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="home-intro" aria-labelledby="home-title">
+  <div class="home-intro__copy">
+    <h1 id="home-title">Content work,<br>without the JSON.</h1>
+    <p>Read the brief, creative direction, scripts, Critic notes, and production readiness in one calm local workspace.</p>
+  </div>
+  <div class="home-intro__actions" aria-label="Available areas">
+    <a class="action-row action-row--active" href="{{ url_for('ui.new_content') }}">
+      <span class="action-row__index">New</span>
+      <div>
+        <strong>New Content</strong>
+        <p>Build a human-friendly brief and generate three reviewed directions.</p>
+      </div>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+    </a>
+    <a class="action-row action-row--active" href="{{ url_for('ui.sessions') }}">
+      <span class="action-row__index">Open</span>
+      <div>
+        <strong>Sessions</strong>
+        <p>Return to saved creative work in a human-readable view.</p>
+      </div>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+    </a>
+    <a class="action-row action-row--active" href="{{ url_for('ui.settings') }}">
+      <span class="action-row__index">Tune</span>
+      <div>
+        <strong>Settings</strong>
+        <p>Choose the local model profile used by new content.</p>
+      </div>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+    </a>
+  </div>
+</section>
+
+<section class="recent-work" aria-labelledby="recent-heading">
+  <div class="section-heading">
+    <div>
+      <h2 id="recent-heading">Continue recent work</h2>
+      <p>Your most recently saved readable session.</p>
+    </div>
+    <a class="text-link" href="{{ url_for('ui.sessions') }}">View all sessions</a>
+  </div>
+
+  {% if recent %}
+  <article class="recent-session">
+    <div class="recent-session__identity">
+      <span class="mode-stamp mode-stamp--{{ recent.mode.tone }}">{{ recent.mode.label }}</span>
+      <h3>{{ recent.brand }} <span>— {{ recent.product }}</span></h3>
+      <p><strong>{{ recent.summary_label }}:</strong> {{ recent.summary }}</p>
+    </div>
+    <div class="recent-session__status">
+      {% set badge = recent.stage %}{% include "partials/status_badge.html" %}
+      <span>{{ recent.saved_time }}</span>
+    </div>
+    <a class="button button--primary" href="{{ url_for('ui.continue_session', session_id=recent.session_id) }}">Continue session</a>
+  </article>
+  {% else %}
+  <div class="empty-state" role="status">
+    <h3>No readable sessions yet</h3>
+    <p>Sessions created by the existing CLI will appear here automatically.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

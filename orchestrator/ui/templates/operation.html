@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="operation-page" data-operation-url="{{ url_for('ui.operation_status', operation_id=operation.operation_id) }}" aria-busy="{{ 'false' if operation.state in ('SUCCEEDED', 'FAILED') else 'true' }}">
+  <div class="operation-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+  <span class="kicker">Background operation</span>
+  <h1>{% if operation.kind == 'SELECT_CONCEPT' %}Locking your direction{% elif operation.kind == 'CONTINUE_SCRIPT' %}Generating your script{% elif operation.kind == 'REQUEST_SCRIPT_REVISION' %}Revising your script{% elif operation.kind == 'APPROVE_SCRIPT' %}Checking production readiness{% elif operation.kind == 'RESOLVE_PUBLICATION_ITEM' %}Saving your resolution{% elif operation.kind == 'CONFIRM_PUBLICATION' %}Confirming publication{% else %}Creating your concepts{% endif %}</h1>
+  <p>{% if operation.kind in ('CONTINUE_SCRIPT', 'REQUEST_SCRIPT_REVISION') %}The Creator and Critic are completing one review round. You can leave this page; the local operation will continue.{% elif operation.kind in ('APPROVE_SCRIPT', 'RESOLVE_PUBLICATION_ITEM', 'CONFIRM_PUBLICATION') %}The existing runtime is applying this human decision to the saved session.{% else %}The Creator and Critic are working on your brief. You can leave this page; the local operation will continue.{% endif %}</p>
+  <dl class="operation-facts"><div><dt>Model profile</dt><dd>{{ profile.label }}</dd></div><div><dt>Direction</dt><dd>{{ operation.ideation_mode }}</dd></div><div><dt>Category</dt><dd>{{ operation.category }}</dd></div><div><dt>Status</dt><dd><span class="status-badge status-badge--info" data-operation-state role="status" aria-live="polite">{{ operation.state|title }}</span></dd></div></dl>
+  <div class="operation-message" data-operation-message role="alert" {% if not operation.error_message %}hidden{% endif %}>{{ operation.error_message or '' }}</div>
+  <form method="post" action="{{ url_for('ui.retry_operation', operation_id=operation.operation_id) }}" data-retry-form {% if operation.state != 'FAILED' %}hidden{% endif %}><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button button--primary" type="submit">Retry operation</button></form>
+  <details class="debug-panel" data-operation-debug {% if not operation.debug_detail %}hidden{% endif %}><summary>Developer details</summary><pre>{{ operation.debug_detail or '' }}</pre></details>
+  <p class="operation-note">This page updates automatically. No fake progress percentage is shown.</p>
+</section>
+{% endblock %}

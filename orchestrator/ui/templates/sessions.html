@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block content %}
+<header class="page-heading">
+  <div>
+    <h1>Saved sessions</h1>
+    <p>Every saved brief, concept, and script—newest work first.</p>
+  </div>
+  <span class="record-count">{{ sessions|length }} saved</span>
+</header>
+
+{% if sessions %}
+<div class="session-list">
+  {% for session in sessions %}
+  <article class="session-card{% if session.error %} session-card--error{% endif %}">
+    {% if session.error %}
+      <div class="session-card__main">
+        <div class="session-card__title">
+          <div>
+            <p class="session-card__id">{{ session.session_id }}</p>
+            <h2>{{ session.brand }}</h2>
+            <p>{{ session.product }}</p>
+          </div>
+          {% set badge = session.stage %}{% include "partials/status_badge.html" %}
+        </div>
+        <div class="inline-error" role="status">
+          <strong>Session unavailable</strong>
+          <span>{{ session.error }}</span>
+        </div>
+      </div>
+      <div class="session-card__aside">
+        <span>{{ session.saved_time }}</span>
+      </div>
+    {% else %}
+      <div class="session-card__main">
+        <div class="session-card__title">
+          <div>
+            <p class="session-card__id">{{ session.session_id }}</p>
+            <h2>{{ session.brand }}</h2>
+            <p>{{ session.product }}</p>
+          </div>
+          <span class="mode-stamp mode-stamp--{{ session.mode.tone }}">{{ session.mode.label }}</span>
+        </div>
+        <p class="session-card__summary"><strong>{{ session.summary_label }}:</strong> {{ session.summary }}</p>
+        <dl class="session-card__facts">
+          <div><dt>Category</dt><dd>{{ session.category }}</dd></div>
+          <div><dt>Current stage</dt><dd>{{ session.stage.label }}</dd></div>
+          <div><dt>Selected direction</dt><dd>{{ session.selected_concept }}</dd></div>
+        </dl>
+      </div>
+      <div class="session-card__aside">
+        <div class="badge-stack">
+          {% set badge = session.script_status %}{% include "partials/status_badge.html" %}
+          {% set badge = session.publication_status %}{% include "partials/status_badge.html" %}
+        </div>
+        <span class="saved-time">{{ session.saved_time }}</span>
+        <a class="button button--secondary" href="{{ url_for('ui.continue_session', session_id=session.session_id) }}">Open Session</a>
+      </div>
+    {% endif %}
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state" role="status">
+  <h2>No saved sessions</h2>
+  <p>Sessions created by the existing orchestrator CLI will appear here.</p>
+</div>
+{% endif %}
+{% endblock %}

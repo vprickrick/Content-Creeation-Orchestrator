@@ -1,0 +1,48 @@
+{
+  "ideation_mode": "DIRECTED",
+  "core_idea": "During a low-light studio test, our Creator Camera produced an unexpected soft frame, so we started investigating why.",
+  "must_preserve": [
+    "The soft-frame issue happened during real studio testing.",
+    "The engineering investigation remains central.",
+    "Sensor gain calibration and lens alignment were investigated as possible contributors, with no single cause confirmed yet.",
+    "Do not pretend the final cause or fix has been confirmed."
+  ],
+  "desired_hook": "Open with a playful fictional viewer comment about a low-light clip looking unexpectedly soft.",
+  "desired_ending": "End transparently by stating that testing is still ongoing unless a final fix has actually been confirmed.",
+  "must_avoid": [
+    "Do not present the fictional comment as a real customer quote.",
+    "Do not claim firmware definitely caused the soft frame.",
+    "Do not claim lens alignment definitely caused the soft frame.",
+    "Do not invent customer complaints, lab percentages, or solved outcomes."
+  ],
+  "brand": "Northstar Lab",
+  "product": "Creator Camera — compact mirrorless video camera for solo creators.",
+  "business_goal": "Build trust by showing that we inspect real footage closely and investigate hardware edge cases openly.",
+  "requested_category": "C",
+  "audience": "Independent video creators who care about image reliability and transparent hardware engineering.",
+  "platform": "Instagram Reels",
+  "desired_length": "30-45 seconds",
+  "tone": "Direct, human, candid, transparent, not overly technical.",
+  "product_facts": [
+    "During a low-light studio test, a prototype clip produced an unexpected soft frame.",
+    "Sensor gain calibration and lens housing alignment were investigated as possible contributors.",
+    "Autofocus firmware timing was also reviewed under mixed studio lighting.",
+    "No final cause or complete fix should be treated as confirmed unless explicitly supplied."
+  ],
+  "known_story_facts": [
+    "The soft-frame issue was noticed during actual studio hardware testing.",
+    "The engineering team investigated the issue rather than ignoring it.",
+    "The founder documented the testing boundaries openly."
+  ],
+  "available_assets": [
+    "Camera hardware units on studio bench.",
+    "Low-light test frame on reference monitor."
+  ],
+  "unknown_assets": [
+    "No confirmed footage exists of the original discovery moment.",
+    "No confirmed real customer complaint exists."
+  ],
+  "creative_freedom": "CONCEPT_PLACEHOLDERS_ALLOWED",
+  "cta": "Follow the next test.",
+  "language": "English"
+}

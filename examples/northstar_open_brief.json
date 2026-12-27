@@ -1,0 +1,41 @@
+{
+  "brand": "Northstar Lab",
+  "product": "Creator Camera — compact mirrorless video camera for solo creators.",
+  "business_goal": "Build trust in the product by showing how we respond to real testing issues and improve the hardware based on observable problems.",
+  "requested_category": "AUTO",
+  "audience": "Independent video creators who care about image sharpness, low-light reliability, and honest engineering.",
+  "platform": "Instagram Reels",
+  "desired_length": "30-45 seconds",
+  "tone": "Direct, human, slightly playful, not overly technical.",
+  "product_facts": [
+    "During a low-light studio test, a prototype clip produced an unexpected soft frame.",
+    "Possible contributors under investigation include sensor gain calibration and lens housing alignment.",
+    "Autofocus firmware timing was also investigated because focus drift can appear under mixed studio lighting.",
+    "Alternative fixes explored included updated lens collar tolerances, revised focus curves, and revised optical coatings.",
+    "No final cause or complete fix should be treated as confirmed unless explicitly supplied."
+  ],
+  "known_story_facts": [
+    "The soft-frame issue was noticed during actual studio hardware testing.",
+    "The engineering team investigated the issue rather than hiding it.",
+    "The founder tested hardware and firmware adjustments to improve low-light consistency."
+  ],
+  "available_assets": [
+    "Camera hardware units can be filmed.",
+    "Original low-light test monitor clips can be filmed."
+  ],
+  "unknown_assets": [
+    "No confirmed footage exists of the exact moment the soft frame was first spotted.",
+    "No confirmed real customer complaint comment exists."
+  ],
+  "creative_freedom": "CONCEPT_PLACEHOLDERS_ALLOWED",
+  "constraints": [
+    "Do not claim the soft-frame issue has been fully solved unless verified.",
+    "Do not invent laboratory benchmark numbers.",
+    "Do not claim one single component was definitely the cause.",
+    "A fictional or reenacted viewer comment is allowed in Concept Mode only if clearly tracked as REENACTMENT_HYPOTHETICAL.",
+    "Keep the opening understandable to a normal creator before introducing optical detail."
+  ],
+  "cta": "NONE",
+  "language": "English",
+  "other_notes": "A possible direction is opening with a playful fictional comment like: 'Great camera, why does my night shot look like it was filmed through a foggy window?' This is not a confirmed real customer comment."
+}

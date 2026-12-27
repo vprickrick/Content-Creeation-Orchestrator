@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+
+{% block content %}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="{{ url_for('ui.sessions') }}">Sessions</a>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+  <span aria-current="page">{{ detail.brand }}</span>
+</nav>
+
+<header class="session-hero">
+  <div class="session-hero__identity">
+    <div class="session-hero__meta">
+      <span class="mode-stamp mode-stamp--{{ detail.mode.tone }}">{{ detail.mode.label }}</span>
+      <span>{{ detail.session_id }}</span>
+      <button class="copy-button" type="button" data-copy="{{ detail.session_id }}">Copy ID</button>
+    </div>
+    <h1>{{ detail.brand }}</h1>
+    <p>{{ detail.product }}</p>
+  </div>
+  <div class="session-hero__status-grid">
+    <div><span>Category</span><strong>{{ detail.category }}</strong></div>
+    <div><span>Current stage</span>{% set badge = detail.stage %}{% include "partials/status_badge.html" %}</div>
+    <div><span>Shoot readiness</span>{% set badge = detail.script_status %}{% include "partials/status_badge.html" %}</div>
+    <div><span>Publication</span>{% set badge = detail.publication_status %}{% include "partials/status_badge.html" %}</div>
+  </div>
+  <p class="session-hero__saved">Last saved {{ detail.saved_time }}</p>
+</header>
+
+<div class="detail-layout">
+  <aside class="detail-index" aria-label="Session sections">
+    <strong>In this session</strong>
+    <a href="#brief">Brief</a>
+    <a href="#direction">Creative direction</a>
+    <a href="#category">Category</a>
+    <a href="#concepts">Concepts</a>
+    <a href="#selected-concept">Selected concept</a>
+    <a href="#script">Final script</a>
+    <a href="#critic">Critic notes</a>
+    <a href="#provenance">Facts & provenance</a>
+    <a href="#assets">Assets</a>
+    <a href="#readiness">Readiness</a>
+  </aside>
+
+  <div class="detail-document">
+    <section class="detail-section" id="brief" aria-labelledby="brief-title">
+      <header class="detail-section__heading">
+        <h2 id="brief-title">Brief</h2>
+        <p>The commercial and production context saved at intake.</p>
+      </header>
+      {% if detail.brief.fields %}
+      <dl class="brief-grid">
+        {% for field in detail.brief.fields %}
+        <div><dt>{{ field.label }}</dt><dd>{{ field.value }}</dd></div>
+        {% endfor %}
+      </dl>
+      {% endif %}
+      {% if detail.brief.lists %}
+      <div class="brief-lists">
+        {% for group in detail.brief.lists %}
+        <section>
+          <h3>{{ group.label }}</h3>
+          <ul class="chip-list">{% for item in group["items"] %}<li>{{ item }}</li>{% endfor %}</ul>
+        </section>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </section>
+
+    <section class="detail-section" id="direction" aria-labelledby="direction-title">
+      <header class="detail-section__heading">
+        <h2 id="direction-title">Creative direction</h2>
+        <p>{{ detail.direction.description }}</p>
+      </header>
+      <div class="direction-summary">
+        <div class="direction-mode">
+          <span>Ideation mode</span>
+          <strong>{{ detail.direction.mode.label }}</strong>
+        </div>
+        {% if detail.direction.mode.raw == 'DIRECTED' %}
+        <div class="core-idea">
+          <span>Core Idea</span>
+          <p>{{ detail.direction.core_idea }}</p>
+        </div>
+        <div class="direction-details">
+          {% if detail.direction.must_preserve %}
+          <section><h3>Must Preserve</h3><ul>{% for item in detail.direction.must_preserve %}<li>{{ item }}</li>{% endfor %}</ul></section>
+          {% endif %}
+          {% if detail.direction.desired_hook %}<section><h3>Desired Hook</h3><p>{{ detail.direction.desired_hook }}</p></section>{% endif %}
+          {% if detail.direction.desired_ending %}<section><h3>Desired Ending</h3><p>{{ detail.direction.desired_ending }}</p></section>{% endif %}
+          {% if detail.direction.must_avoid %}
+          <section><h3>Must Avoid</h3><ul>{% for item in detail.direction.must_avoid %}<li>{{ item }}</li>{% endfor %}</ul></section>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="detail-section detail-section--compact" id="category" aria-labelledby="category-title">
+      <header class="detail-section__heading">
+        <h2 id="category-title">Category</h2>
+      </header>
+      <p class="category-display">{{ detail.category }}</p>
+      <p class="supporting-copy">Shown from the persisted category. Routing is not rerun by this page.</p>
+    </section>
+
+    <section class="detail-section" id="concepts" aria-labelledby="concepts-title">
+      <header class="detail-section__heading">
+        <h2 id="concepts-title">Concepts</h2>
+        <p>Creator directions with their persisted Critic review. Selection remains a human decision.</p>
+      </header>
+      {% if detail.concepts %}
+      <div class="concept-grid">
+        {% for concept in detail.concepts %}{% include "partials/concept_card.html" %}{% endfor %}
+      </div>
+      {% else %}
+      <p class="section-empty">No concepts have been saved yet.</p>
+      {% endif %}
+    </section>
+
+    <section class="detail-section" id="selected-concept" aria-labelledby="selected-title">
+      <header class="detail-section__heading">
+        <h2 id="selected-title">Selected concept</h2>
+        <p>The creative foundation locked for script generation.</p>
+      </header>
+      {% if detail.selected_concept %}
+      <div class="selected-concept">
+        <div>
+          <span>{{ detail.selected_concept.concept_id }}</span>
+          <h3>{{ detail.selected_concept.title }}</h3>
+          <p>{{ detail.selected_concept.premise }}</p>
+        </div>
+        <dl>
+          <div><dt>Category</dt><dd>{{ detail.selected_concept.category }}</dd></div>
+          <div><dt>Psychological job</dt><dd>{{ detail.selected_concept.objective }}</dd></div>
+          <div><dt>Key mechanism</dt><dd>{{ detail.selected_concept.mechanism }}</dd></div>
+          {% if detail.selected_concept.payoff %}<div><dt>Payoff</dt><dd>{{ detail.selected_concept.payoff }}</dd></div>{% endif %}
+        </dl>
+      </div>
+      {% else %}
+      <p class="section-empty">No concept selected yet.</p>
+      {% endif %}
+    </section>
+
+    <section class="detail-section detail-section--script" id="script" aria-labelledby="script-title">
+      <header class="detail-section__heading">
+        <h2 id="script-title">Final script</h2>
+        {% if detail.script.exists %}
+        <p>{% if detail.script.mode == 'structured' %}Structured production fields from the saved script.{% else %}Complete saved script text, rendered safely.{% endif %}</p>
+        {% else %}
+        <p>No script has been generated for this session.</p>
+        {% endif %}
+      </header>
+      {% if detail.script.exists %}
+        {% if detail.script.mode == 'structured' %}
+          <div class="script-sections">
+            {% for section in detail.script.sections %}
+            <section>
+              <h3>{{ section.label }}</h3>
+              <div class="markdown-body script-copy">{{ section.html }}</div>
+            </section>
+            {% endfor %}
+          </div>
+        {% elif detail.script.raw_html %}
+          <div class="markdown-body longform-script">{{ detail.script.raw_html }}</div>
+        {% else %}
+          <p class="section-empty">The saved script does not contain readable text.</p>
+        {% endif %}
+      {% else %}
+        <p class="section-empty">Script generation has not been completed.</p>
+      {% endif %}
+    </section>
+
+    <section class="detail-section" id="critic" aria-labelledby="critic-title">
+      <header class="detail-section__heading">
+        <h2 id="critic-title">Critic notes</h2>
+        <p>The final persisted script evaluation. No Critic call is made when opening this page.</p>
+      </header>
+      {% if detail.critic %}
+      <div class="critic-summary">
+        {% if detail.critic.verdict %}<div><span>Structural verdict</span><strong>{{ detail.critic.verdict }}</strong></div>{% endif %}
+        {% if detail.critic.fidelity %}<div><span>Core Idea Fidelity</span><strong>{{ detail.critic.fidelity }}</strong></div>{% endif %}
+      </div>
+      {% if detail.critic.problems %}<section class="critic-copy"><h3>Structural problems</h3><div class="markdown-body">{{ detail.critic.problems }}</div></section>{% endif %}
+      {% if detail.critic.opportunities %}<section class="critic-copy"><h3>Optional opportunities</h3><div class="markdown-body">{{ detail.critic.opportunities }}</div></section>{% endif %}
+      {% if detail.critic.raw_html %}<div class="markdown-body">{{ detail.critic.raw_html }}</div>{% endif %}
+      {% else %}
+      <p class="section-empty">No script Critic evaluation has been saved yet.</p>
+      {% endif %}
+    </section>
+
+    <section class="detail-section" id="provenance" aria-labelledby="provenance-title">
+      <header class="detail-section__heading">
+        <h2 id="provenance-title">Facts & provenance</h2>
+        <p>Claim status exactly as persisted by the orchestrator.</p>
+      </header>
+      {% if detail.provenance %}
+      <div class="inventory-list">
+        {% for item in detail.provenance %}
+        <article>
+          {% set badge = item.status %}{% include "partials/status_badge.html" %}
+          <div><h3>{{ item.claim }}</h3>{% if item.notes %}<p>{{ item.notes }}</p>{% endif %}</div>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="section-empty">No persisted provenance items.</p>
+      {% endif %}
+    </section>
+
+    <section class="detail-section" id="assets" aria-labelledby="assets-title">
+      <header class="detail-section__heading">
+        <h2 id="assets-title">Assets</h2>
+        <p>Physical production availability exactly as saved.</p>
+      </header>
+      {% if detail.assets %}
+      <div class="inventory-list">
+        {% for item in detail.assets %}
+        <article>
+          {% set badge = item.status %}{% include "partials/status_badge.html" %}
+          <div><h3>{{ item.name }}</h3>{% if item.description %}<p>{{ item.description }}</p>{% endif %}</div>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="section-empty">No persisted asset items.</p>
+      {% endif %}
+    </section>
+
+    <section class="detail-section" id="readiness" aria-labelledby="readiness-title">
+      <header class="detail-section__heading">
+        <h2 id="readiness-title">Readiness</h2>
+        <p>Shoot and publication state from the saved readiness matrix.</p>
+      </header>
+      {% include "partials/readiness_panel.html" %}
+    </section>
+
+    <details class="debug-panel">
+      <summary>Developer / Debug</summary>
+      <div class="debug-panel__body">
+        <dl>
+          <div><dt>Raw pipeline stage</dt><dd>{{ detail.raw_stage }}</dd></div>
+          <div><dt>State revision</dt><dd>{{ detail.state_revision }}</dd></div>
+          <div><dt>Session ID</dt><dd>{{ detail.session_id }}</dd></div>
+        </dl>
+        <h2>Raw state JSON</h2>
+        <pre><code>{{ detail.raw_state_json }}</code></pre>
+      </div>
+    </details>
+  </div>
+</div>
+{% endblock %}

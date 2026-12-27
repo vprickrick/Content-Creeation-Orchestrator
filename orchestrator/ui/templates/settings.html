@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block content %}
+<header class="workflow-heading settings-heading">
+  <a class="eyebrow-link" href="{{ url_for('ui.home') }}">← Home</a>
+  <span class="kicker">Settings</span>
+  <h1>Choose how local model work runs.</h1>
+  <p>Set a default for new content. Authentication remains with the signed-in local CLIs, and every new brief can still choose a different profile.</p>
+</header>
+
+{% if saved %}<div class="settings-notice settings-notice--success" role="status">Settings saved. New Content will use this default automatically.</div>{% endif %}
+{% if error %}<div class="form-alert" role="alert">{{ error }}</div>{% endif %}
+
+<form class="settings-form" method="post" data-mutation-form>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <section class="settings-section" aria-labelledby="default-profile-title">
+    <div class="settings-section__intro">
+      <span class="form-section__number">01</span>
+      <div>
+        <h2 id="default-profile-title">Default model profile</h2>
+        <p>This is preselected on New Content. Changing it there affects only that session.</p>
+      </div>
+    </div>
+    <div class="choice-grid choice-grid--two">
+      {% for key, profile in standard_profiles.items() %}
+      <label class="choice-card profile-card settings-profile-card">
+        <input type="radio" name="default_profile" value="{{ key }}"{% if preferences.default_profile == key %} checked{% endif %}>
+        <span>
+          <strong>{{ profile.label }}</strong>
+          <small><b>Creator</b> {{ profile.creator_model }}<br><b>Critic</b> {{ profile.critic_model }}<br>via {{ profile.transport }}</small>
+        </span>
+      </label>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="settings-section" aria-labelledby="cli-status-title">
+    <div class="settings-section__intro">
+      <span class="form-section__number">02</span>
+      <div>
+        <h2 id="cli-status-title">Local CLI availability</h2>
+        <p>This is a presence check only. Settings never sign in, change authentication, or switch providers automatically.</p>
+      </div>
+    </div>
+    <dl class="cli-status-list">
+      <div>
+        <dt><code>agy</code><span>Gemini CLI</span></dt>
+        <dd class="availability availability--{{ 'ready' if cli_status.gemini.available else 'missing' }}">
+          <span aria-hidden="true"></span>{{ 'Available' if cli_status.gemini.available else 'Not found' }}
+        </dd>
+      </div>
+      <div>
+        <dt><code>codex</code><span>Codex</span></dt>
+        <dd class="availability availability--{{ 'ready' if cli_status.codex.available else 'missing' }}">
+          <span aria-hidden="true"></span>{{ 'Available' if cli_status.codex.available else 'Not found' }}
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  <details class="settings-advanced"{% if preferences.advanced_enabled %} open{% endif %}>
+    <summary>
+      <span><b>Advanced</b><small>Choose Creator and Critic providers independently</small></span>
+      <span aria-hidden="true">+</span>
+    </summary>
+    <div class="settings-advanced__body">
+      <label class="settings-toggle">
+        <input type="checkbox" name="advanced_enabled"{% if preferences.advanced_enabled %} checked{% endif %}>
+        <span><b>Use independent provider selection</b><small>When off, the default profile above controls both roles.</small></span>
+      </label>
+
+      <div class="advanced-role-grid">
+        <fieldset>
+          <legend>Creator provider</legend>
+          {% for key, profile in standard_profiles.items() %}
+          <label>
+            <input type="radio" name="creator_provider" value="{{ key }}"{% if preferences.creator_provider == key %} checked{% endif %}>
+            <span><b>{{ profile.label }}</b><small>{{ profile.creator_model }}</small></span>
+          </label>
+          {% endfor %}
+        </fieldset>
+        <fieldset>
+          <legend>Critic provider</legend>
+          {% for key, profile in standard_profiles.items() %}
+          <label>
+            <input type="radio" name="critic_provider" value="{{ key }}"{% if preferences.critic_provider == key %} checked{% endif %}>
+            <span><b>{{ profile.label }}</b><small>{{ profile.critic_model }}</small></span>
+          </label>
+          {% endfor %}
+        </fieldset>
+      </div>
+      <p class="settings-caution">No failover is enabled. If either selected CLI is unavailable, that model operation stops and reports the existing provider error.</p>
+    </div>
+  </details>
+
+  <div class="submit-band settings-submit">
+    <div><strong>Stored on this computer only</strong><p>These preferences contain provider choices only and do not alter your environment.</p></div>
+    <button class="button button--primary button--large" type="submit" data-submit-button>Save Settings</button>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="{{ url_for('ui.script_result', session_id=detail.session_id) }}">Script package</a>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+  <span aria-current="page">Publication confirmation</span>
+</nav>
+
+<section class="confirm-page publication-confirmation">
+  <span class="kicker">Explicit human gate</span>
+  <h1>Confirm publication readiness</h1>
+  <p>The script is <strong>{{ detail.script_status.label }}</strong>. Publication remains <strong>{{ detail.publication_status.label }}</strong> until you submit this confirmation and the runtime accepts every clearance condition.</p>
+
+  {% if detail.readiness.resolution_items %}
+  <div class="publication-warning" role="note">
+    <strong>Outstanding items remain</strong>
+    <p>The runtime may keep publication blocked. Return to the script package to resolve supported items one at a time.</p>
+    <ul>{% for item in detail.readiness.resolution_items %}<li>{{ item.item_id }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('ui.confirm_publication', session_id=detail.session_id) }}" class="publication-form" data-mutation-form>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="submission_id" value="{{ submission_id }}">
+    <label class="explicit-confirmation">
+      <input type="checkbox" name="human_confirmation" value="yes" required>
+      <span><strong>I explicitly confirm this script is cleared for publication.</strong><small>This is a human decision. The UI will never select it automatically.</small></span>
+    </label>
+    <label class="field">Confirmation notes <span>(optional)</span><textarea name="notes" rows="4" maxlength="500"></textarea></label>
+    <div class="confirmation-actions">
+      <a class="button button--secondary" href="{{ url_for('ui.script_result', session_id=detail.session_id) }}">Return to script</a>
+      <button class="button button--primary" type="submit">Confirm for publication</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

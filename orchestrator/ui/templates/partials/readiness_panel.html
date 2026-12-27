@@ -1,0 +1,43 @@
+<div class="readiness-panel">
+  <div class="readiness-panel__statuses">
+    <div>
+      <span>Shoot readiness</span>
+      {% set badge = detail.readiness.script_status %}{% include "partials/status_badge.html" %}
+    </div>
+    <div>
+      <span>Publication readiness</span>
+      {% set badge = detail.readiness.publication_status %}{% include "partials/status_badge.html" %}
+    </div>
+  </div>
+
+  <div class="persisted-items">
+    <h3>Persisted outstanding items</h3>
+    <p>These are saved facts, requirements, and asset states—not reconstructed historical blocking reasons.</p>
+
+    {% set readiness = detail.readiness %}
+    {% if readiness.unresolved_issues or readiness.unresolved_claims or readiness.provenance_conflicts or readiness.unresolved_placeholders or readiness.asset_unknown or readiness.needs_creation %}
+    <div class="requirement-groups">
+      {% if readiness.unresolved_issues %}
+      <section><h4>Unresolved issues</h4><ul>{% for item in readiness.unresolved_issues %}<li>{{ item }}</li>{% endfor %}</ul></section>
+      {% endif %}
+      {% if readiness.unresolved_claims %}
+      <section><h4>Facts requiring attention</h4><ul>{% for item in readiness.unresolved_claims %}<li>{{ item }}</li>{% endfor %}</ul></section>
+      {% endif %}
+      {% if readiness.provenance_conflicts %}
+      <section><h4>Provenance conflicts</h4><ul>{% for item in readiness.provenance_conflicts %}<li>{{ item }}</li>{% endfor %}</ul></section>
+      {% endif %}
+      {% if readiness.unresolved_placeholders %}
+      <section><h4>Placeholder requirements</h4><ul>{% for item in readiness.unresolved_placeholders %}<li><strong>{{ item.item }}</strong>{% if item.requirement %}<span>{{ item.requirement }}</span>{% endif %}</li>{% endfor %}</ul></section>
+      {% endif %}
+      {% if readiness.asset_unknown %}
+      <section><h4>Unknown assets</h4><ul>{% for item in readiness.asset_unknown %}<li>{{ item }}</li>{% endfor %}</ul></section>
+      {% endif %}
+      {% if readiness.needs_creation %}
+      <section><h4>Production tasks</h4><ul>{% for item in readiness.needs_creation %}<li>{{ item }}</li>{% endfor %}</ul></section>
+      {% endif %}
+    </div>
+    {% else %}
+    <p class="all-clear">No persisted outstanding items are recorded in this saved state.</p>
+    {% endif %}
+  </div>
+</div>
